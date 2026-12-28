@@ -18,14 +18,18 @@
   --gold: #ffb020;
   --gold-2: #ffc44d;
   --cyan: #35c8ff;
-  --max: 1280px;
+  --max: 1360px;
   --radius: 10px;
   --pad: clamp(0.85rem, 2.2vw, 1.35rem);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-html, body { overflow-x: hidden; }
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
 body {
   background: var(--paper);
   color: var(--ink);
@@ -60,10 +64,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .skip:focus { top: 12px; }
 
 /* NAV */
-.nav {
+.nav,
+header.nav {
   position: sticky;
   top: 0;
   z-index: 50;
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
   background: rgba(7, 12, 24, 0.94);
   color: var(--paper);
   border-bottom: 1px solid var(--night-line);
@@ -159,6 +168,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* HERO */
 .hero {
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
   background: var(--night);
   color: var(--paper);
   padding: clamp(1.4rem, 3.5vw, 2.4rem) var(--pad) clamp(1.6rem, 3.5vw, 2.6rem);
@@ -617,6 +630,10 @@ input:hover, select:hover, textarea:hover { border-color: #9aa8bc; }
 
 /* FOOTER */
 .footer {
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
   background: var(--night);
   color: #c9d3e2;
   padding: 1.5rem var(--pad) 1.25rem;
