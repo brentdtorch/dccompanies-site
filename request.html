@@ -23,9 +23,10 @@
       <nav class="nav-links" aria-label="Primary">
         <a href="/">Home</a>
         <a href="/#units">Units</a>
+        <a href="/analysis/">Analysis</a>
         <a href="/mv-sales.html">MV Sales</a>
         <a href="/parley.html">Parley</a>
-        <a href="/request.html" class="nav-cta">Request services</a>
+        <a href="/request.html" class="nav-cta">Request Services</a>
       </nav>
     </div>
   </header>
@@ -91,11 +92,11 @@
                 <label for="unit">Unit / service <span class="req" aria-hidden="true">*</span></label>
                 <select id="unit" name="Unit" required>
                   <option value="" disabled selected>Select a unit</option>
-                  <option value="Custom Application Development">Custom Application Development</option>
-                  <option value="Project Management &amp; Project Controls">Project Management &amp; Project Controls</option>
-                  <option value="Industrial Small Tool &amp; Consumable Drop Shipping">Industrial Small Tool &amp; Consumable Drop Shipping</option>
                   <option value="AI Business Solutions">AI Business Solutions</option>
-                  <option value="MV Sales">MV Sales</option>
+                  <option value="Project Management &amp; Project Controls">Project Management &amp; Project Controls</option>
+                  <option value="Custom Application Development">Custom Application Development</option>
+                  <option value="Industrial Small Tool &amp; Consumable Drop shipping">Industrial Small Tool &amp; Consumable Drop shipping</option>
+                  <option value="MV Sales - Company Race Team">MV Sales - Company Race Team</option>
                   <option value="Other">Other</option>
                 </select>
               </div>
@@ -142,7 +143,8 @@
         <nav class="footer-nav" aria-label="Footer">
           <a href="/">Home</a>
           <a href="/#units">Units</a>
-          <a href="/request.html">Request services</a>
+          <a href="/analysis/">Analysis</a>
+          <a href="/request.html">Request Services</a>
           <a href="/mv-sales.html">MV Sales</a>
           <a href="/parley.html">Parley</a>
         </nav>
@@ -177,9 +179,9 @@
       var slugs = {
         app: "Custom Application Development",
         pm: "Project Management & Project Controls",
-        supply: "Industrial Small Tool & Consumable Drop Shipping",
+        supply: "Industrial Small Tool & Consumable Drop shipping",
         ai: "AI Business Solutions",
-        mv: "MV Sales",
+        mv: "MV Sales - Company Race Team",
         other: "Other"
       };
       var preset = params.get("unit");
