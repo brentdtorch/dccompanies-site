@@ -20,7 +20,7 @@
     costs: ['Double-entry between systems', 'Slow invoicing / billing', 'Too much admin overhead', 'Paying for tools we barely use'],
     time: ['Scheduling / timesheets', 'Repetitive weekly paperwork', 'Owner doing everything', 'Details lost between field & office'],
   };
-  const PILLAR_LABEL = { revenue: 'Increase revenue', costs: 'Decrease cost', time: 'Get your time back' };
+  const PILLAR_LABEL = { revenue: 'Increase Revenue', costs: 'Increase Profits', time: 'Get Your Time Back' };
   const TOOLS = ['QuickBooks', 'Excel / Spreadsheets', 'Gmail / Outlook', 'Jobber', 'ServiceTitan', 'Text / WhatsApp', 'Paper / Pen', 'Other'];
   const MANUAL = ['Typing the same info twice', 'Chasing timesheets', 'Details lost between field & office', 'Manual scheduling', 'Chasing unpaid invoices', 'Answering the same customer questions'];
   const HOURS = ['Under 2 hrs', '2–5 hrs', '5–10 hrs', '10+ hrs', 'Not sure'];
