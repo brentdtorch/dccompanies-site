@@ -20,7 +20,7 @@
     costs: ['Double-entry between systems', 'Slow invoicing / billing', 'Too much admin overhead', 'Paying for tools we barely use'],
     time: ['Scheduling / timesheets', 'Repetitive weekly paperwork', 'Owner doing everything', 'Details lost between field & office'],
   };
-  const PILLAR_LABEL = { revenue: 'Increase Revenue & Profits', costs: 'Decrease Costs', time: 'Increase Team Productivity & Get Time Back' };
+  const PILLAR_LABEL = { revenue: 'Increase revenue', costs: 'Decrease cost', time: 'Get your time back' };
   const TOOLS = ['QuickBooks', 'Excel / Spreadsheets', 'Gmail / Outlook', 'Jobber', 'ServiceTitan', 'Text / WhatsApp', 'Paper / Pen', 'Other'];
   const MANUAL = ['Typing the same info twice', 'Chasing timesheets', 'Details lost between field & office', 'Manual scheduling', 'Chasing unpaid invoices', 'Answering the same customer questions'];
   const HOURS = ['Under 2 hrs', '2–5 hrs', '5–10 hrs', '10+ hrs', 'Not sure'];
@@ -262,7 +262,7 @@
         employeesOffice: String(b.employeesOffice).trim() !== '' ? Number(b.employeesOffice) : null,
         employeesField: String(b.employeesField).trim() !== '' ? Number(b.employeesField) : null,
       },
-      bottlenecks: { selected: S.pains.slice(), byPillar: { 'Increase Revenue & Profits': grouped.revenue, 'Decrease Costs': grouped.costs, 'Increase Team Productivity & Get Time Back': grouped.time }, note: S.painNote.trim() },
+      bottlenecks: { selected: S.pains.slice(), byPillar: { [PILLAR_LABEL.revenue]: grouped.revenue, [PILLAR_LABEL.costs]: grouped.costs, [PILLAR_LABEL.time]: grouped.time }, note: S.painNote.trim() },
       toolsAndManualWork: { tools: S.tools.slice(), toolsOther: S.toolsOther.trim(), manualHeadaches: S.manual.slice(), hoursWastedPerWeek: S.hoursWasted || null, oneHeadacheToWipe: S.oneHeadache.trim(), offLimits: S.manualNote.trim() },
       consent: S.consent,
     };
@@ -319,9 +319,9 @@
       '<dt>Business / Industry</dt><dd>' + esc(p.business.name) + ' · ' + esc(p.business.industry) + '</dd>' +
       '<dt>Employees on staff</dt><dd>' + esc(p.business.employees != null ? p.business.employees : (p.business.employeesRange || '—')) + (p.business.employees != null && p.business.employeesRange ? ' (' + esc(p.business.employeesRange) + ')' : '') + '</dd>' +
       '<dt>Office / Field</dt><dd>' + esc(p.business.employeesOffice != null ? p.business.employeesOffice : '—') + ' / ' + esc(p.business.employeesField != null ? p.business.employeesField : '—') + '</dd>' +
-      '<dt>Increase Revenue &amp; Profits</dt><dd>' + tags(bp['Increase Revenue & Profits'], 'gold') + '</dd>' +
-      '<dt>Decrease Costs</dt><dd>' + tags(bp['Decrease Costs']) + '</dd>' +
-      '<dt>Increase Productivity &amp; Time Back</dt><dd>' + tags(bp['Increase Team Productivity & Get Time Back'], 'gold') + '</dd>' +
+      '<dt>' + esc(PILLAR_LABEL.revenue) + '</dt><dd>' + tags(bp[PILLAR_LABEL.revenue], 'gold') + '</dd>' +
+      '<dt>' + esc(PILLAR_LABEL.costs) + '</dt><dd>' + tags(bp[PILLAR_LABEL.costs]) + '</dd>' +
+      '<dt>' + esc(PILLAR_LABEL.time) + '</dt><dd>' + tags(bp[PILLAR_LABEL.time], 'gold') + '</dd>' +
       '<dt>Bottleneck note</dt><dd>' + esc(p.bottlenecks.note || '—') + '</dd>' +
       '<dt>Tools used</dt><dd>' + tags(p.toolsAndManualWork.tools) + (p.toolsAndManualWork.toolsOther ? ' ' + esc(p.toolsAndManualWork.toolsOther) : '') + '</dd>' +
       '<dt>Manual headaches</dt><dd>' + tags(p.toolsAndManualWork.manualHeadaches) + '</dd>' +

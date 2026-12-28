@@ -6,7 +6,7 @@
   <title>DC Companies LLC — AI Business Solutions</title>
   <meta name="description" content="DC Companies LLC is a family-owned, U.S. Army combat veteran-owned operating company in Folsom, Louisiana. Flagship: AI Business Solutions — practical AI automation, workflows, and agents for small and midsize businesses." />
   <meta name="theme-color" content="#070c18" />
-  <link rel="stylesheet" href="/styles.css?v=20261228-2" />
+  <link rel="stylesheet" href="/styles.css?v=20261228-3" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23c47a12'/><text x='50' y='70' font-size='56' font-family='Georgia' font-weight='bold' text-anchor='middle' fill='%23fffdf8'>DC</text></svg>" />
 </head>
 <body>
@@ -42,14 +42,21 @@
             runs project controls, custom apps, industrial drop-ship, and MV Sales.
           </p>
           <ul class="pillar-row" aria-label="Three Pillars">
-            <li><span>01</span> Increase profits</li>
-            <li><span>02</span> Decrease costs</li>
-            <li><span>03</span> Get time back</li>
+            <li><span>01</span> Increase revenue</li>
+            <li><span>02</span> Decrease cost</li>
+            <li><span>03</span> Get your time back</li>
           </ul>
-          <div class="hero-cta">
-            <a href="/analysis/" class="btn btn-primary">Start the 2-Minute AI Analysis</a>
-            <a href="/request" class="btn btn-ghost">Request Services</a>
+          <div class="hero-funnel">
+            <div class="hero-funnel-step">
+              <span class="hero-step-label">Step 1 · Watch first</span>
+              <button type="button" class="btn btn-primary" id="hero-watch-btn" aria-controls="hero-overview-video">▶ Watch the 40-Second Overview</button>
+            </div>
+            <div class="hero-funnel-step">
+              <span class="hero-step-label">Step 2 · Optional</span>
+              <a href="/analysis/" class="btn btn-ghost">Start the 2-Minute AI Analysis →</a>
+            </div>
           </div>
+          <p class="hero-request-link"><a href="/request">Request Services</a></p>
           <div class="hero-meta">
             <span>Founded 2024</span><i>·</i>
             <span>Veteran-owned</span><i>·</i>
@@ -58,8 +65,10 @@
           </div>
         </div>
         <figure class="hero-video">
+          <p class="hero-video-badge">Step 1 · Watch the 40-second overview</p>
           <div class="hero-video-frame">
             <video
+              id="hero-overview-video"
               controls
               playsinline
               webkit-playsinline
@@ -68,11 +77,15 @@
               width="720"
               height="1280"
               title="DC Companies Three Pillars"
+              tabindex="-1"
             >
               <source src="/assets/videos/dc-three-pillars.mp4" type="video/mp4" />
             </video>
           </div>
-          <figcaption>Three Pillars — profit, cost, and time back.</figcaption>
+          <p class="hero-after-watch" id="hero-after-watch">
+            <a href="/analysis/">Finished watching? Take the 2-Minute AI Analysis →</a>
+          </p>
+          <figcaption>Three Pillars — increase revenue, decrease cost, and get your time back.</figcaption>
         </figure>
       </div>
     </section>
@@ -99,7 +112,7 @@
             person or on Teams.
           </p>
           <div class="flagship-actions">
-            <a class="btn btn-primary" href="/analysis/">Start the 2-Minute AI Analysis</a>
+            <a class="flagship-text-link" href="/analysis/">Take the 2-Minute AI Analysis →</a>
             <a class="btn btn-ghost" href="/request.html?unit=ai">Request this unit</a>
           </div>
         </article>
@@ -163,7 +176,7 @@
           </div>
         </div>
         <div class="desk-call">
-          <p>Start with the 2-minute AI analysis, or send the real request. We reply from <strong>brent@dccompanies.net</strong>.</p>
+          <p>Watched the 40-second overview? Ready to see where AI fits? We reply from <strong>brent@dccompanies.net</strong>.</p>
           <div class="hero-cta" style="margin:0">
             <a href="/analysis/" class="btn btn-primary">Start the 2-Minute AI Analysis</a>
             <a href="/request.html" class="btn btn-ghost">Request Services</a>
@@ -203,7 +216,7 @@
         <div class="section-head center">
           <div class="kicker">Contact</div>
           <h2>Talk to a person.</h2>
-          <p class="sub">Run the 2-minute AI analysis, request services, or email Brent directly.</p>
+          <p class="sub">Watched the 40-second overview? Ready to see where AI fits?</p>
         </div>
         <div class="hero-cta" style="justify-content:center">
           <a href="/analysis/" class="btn btn-primary">Start the 2-Minute AI Analysis</a>
@@ -257,5 +270,38 @@
       </div>
     </div>
   </footer>
+  <script>
+    (function () {
+      var video = document.getElementById("hero-overview-video");
+      var btn = document.getElementById("hero-watch-btn");
+      var next = document.getElementById("hero-after-watch");
+      if (!video || !btn) return;
+
+      video.addEventListener("ended", function () {
+        if (next) next.classList.add("is-ready");
+      });
+
+      btn.addEventListener("click", function () {
+        video.scrollIntoView({ behavior: "smooth", block: "center" });
+        try {
+          video.focus({ preventScroll: true });
+        } catch (err) {
+          try { video.focus(); } catch (err2) {}
+        }
+        video.controls = true;
+        video.muted = false;
+        var attempt = video.play();
+        if (attempt && typeof attempt.then === "function") {
+          attempt.catch(function () {
+            video.muted = true;
+            var mutedAttempt = video.play();
+            if (mutedAttempt && typeof mutedAttempt.catch === "function") {
+              mutedAttempt.catch(function () {});
+            }
+          });
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
