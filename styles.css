@@ -195,7 +195,7 @@ header.nav {
 }
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
   gap: 1.5rem 2.25rem;
   align-items: center;
 }
