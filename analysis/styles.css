@@ -146,6 +146,8 @@ textarea{resize:vertical;min-height:64px}
 .sum-actions{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
 pre.json{background:#050912;border:1px solid var(--line);border-radius:12px;padding:.8rem;font-size:.8rem;overflow:auto;max-height:420px;color:#cfe3ff;white-space:pre-wrap;word-break:break-word}
 .analysis-app .notice{display:block;border:1px solid rgba(255,176,32,.4);background:rgba(255,176,32,.08);color:var(--gold2);border-radius:10px;padding:.55rem .8rem;font-size:.88rem;font-weight:600;text-align:center}
+.analysis-app .notice.ok{border-color:rgba(110,231,168,.45);background:rgba(110,231,168,.12);color:#9af0c2}
+.analysis-app .notice.err{border-color:rgba(255,138,138,.45);background:rgba(255,80,80,.12);color:#ffb4b4}
 .foot-note{text-align:center;color:var(--dim);font-size:.78rem;margin-top:1.2rem}
 
 @media (max-width: 900px){

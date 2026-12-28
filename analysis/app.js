@@ -3,7 +3,7 @@
   'use strict';
   const KEY = 'dc_analysis_wizard_v1';
   const LIVE = new URLSearchParams(location.search).get('mode') !== 'proto';
-  const FORMSUBMIT = 'https://formsubmit.co/ajax/brent@dccompanies.net';
+  const LEADS = 'https://dc-marketing-crm.apps.grok.bot/api/leads';
   const CLIP_BASE = '/analysis/clips/';
 
   const STEPS = [
@@ -243,15 +243,32 @@
 
   // ---------- submission ----------
   function pillarFor(p) { for (const k of Object.keys(PAINS)) if (PAINS[k].includes(p)) return k; return null; }
+  function companySize(b) {
+    if (b.employees != null && String(b.employees).trim() !== '') return String(b.employees).trim();
+    return b.employeesRange || b.range || '';
+  }
+  function computeScore() {
+    let score = 32;
+    score += Math.min(S.pains.length * 7, 28);
+    const hours = { 'Under 2 hrs': 4, '2–5 hrs': 10, '5–10 hrs': 16, '10+ hrs': 22, 'Not sure': 6 };
+    score += hours[S.hoursWasted] || 0;
+    score += Math.min(S.manual.length * 5, 20);
+    if (S.tools.length >= 3) score += 8;
+    else if (S.tools.length) score += 3;
+    if (S.oneHeadache.trim()) score += 4;
+    return Math.max(20, Math.min(99, score));
+  }
   function buildPayload() {
     const b = S.business, c = S.contact;
     const grouped = { revenue: [], costs: [], time: [] };
     S.pains.forEach((p) => { const k = pillarFor(p); if (k) grouped[k].push(p); });
+    const submittedAt = new Date().toISOString();
     return {
       form: 'DC Companies — Free AI Integration Analysis · Stage 3 Interactive Discovery Intake',
-      source: 'dccompanies.net/analysis',
+      source: 'analysis',
+      business_unit: 'AI Business Solutions',
       mode: LIVE ? 'live' : 'local',
-      submittedAt: new Date().toISOString(),
+      submittedAt: submittedAt,
       startedAt: S.startedAt,
       offer: 'Free AI Integration Analysis',
       contact: { name: c.name.trim(), email: c.email.trim(), phone: c.phone.trim(), preferredFormat: c.format },
@@ -264,8 +281,53 @@
       },
       bottlenecks: { selected: S.pains.slice(), byPillar: { [PILLAR_LABEL.revenue]: grouped.revenue, [PILLAR_LABEL.costs]: grouped.costs, [PILLAR_LABEL.time]: grouped.time }, note: S.painNote.trim() },
       toolsAndManualWork: { tools: S.tools.slice(), toolsOther: S.toolsOther.trim(), manualHeadaches: S.manual.slice(), hoursWastedPerWeek: S.hoursWasted || null, oneHeadacheToWipe: S.oneHeadache.trim(), offLimits: S.manualNote.trim() },
+      score: computeScore(),
+      page_url: location.href.split('#')[0],
+      timestamp: submittedAt,
       consent: S.consent,
     };
+  }
+  function crmLead(p) {
+    const size = companySize(p.business);
+    return {
+      source: 'analysis',
+      business_unit: 'AI Business Solutions',
+      unit: 'AI Business Solutions',
+      name: p.contact.name,
+      contact_name: p.contact.name,
+      email: p.contact.email,
+      phone: p.contact.phone,
+      preferred_format: p.contact.preferredFormat,
+      company: p.business.name,
+      company_name: p.business.name,
+      industry: p.business.industry,
+      company_size: size,
+      employees: p.business.employees,
+      employees_range: p.business.employeesRange,
+      employees_office: p.business.employeesOffice,
+      employees_field: p.business.employeesField,
+      pain_points: p.bottlenecks.selected,
+      pain_points_by_pillar: p.bottlenecks.byPillar,
+      pain_note: p.bottlenecks.note,
+      tools: p.toolsAndManualWork.tools,
+      tools_other: p.toolsAndManualWork.toolsOther,
+      manual_headaches: p.toolsAndManualWork.manualHeadaches,
+      hours_wasted_per_week: p.toolsAndManualWork.hoursWastedPerWeek,
+      one_headache: p.toolsAndManualWork.oneHeadacheToWipe,
+      off_limits: p.toolsAndManualWork.offLimits,
+      score: p.score,
+      summary: summaryText(p),
+      page_url: p.page_url || location.href.split('#')[0],
+      timestamp: p.timestamp || p.submittedAt,
+      started_at: p.startedAt,
+      offer: p.offer,
+      consent: p.consent,
+      contact: p.contact,
+      business: p.business,
+    };
+  }
+  function deliveryFailed(p) {
+    return LIVE && p && p.liveDelivery && p.liveDelivery !== 'sent';
   }
   function summaryText(p) {
     const L = [];
@@ -292,33 +354,56 @@
     if (p.toolsAndManualWork.offLimits) L.push('  Off-limits: ' + p.toolsAndManualWork.offLimits);
     return L.join('\n');
   }
+  async function sendLead(p) {
+    const nx = $('nextBtn');
+    if (nx) { nx.disabled = true; nx.textContent = 'Sending…'; }
+    try {
+      const r = await fetch(LEADS, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(crmLead(p)),
+      });
+      p.liveDelivery = r.ok ? 'sent' : 'failed (' + r.status + ')';
+      p.liveStatus = r.status;
+    } catch (e) {
+      p.liveDelivery = 'unreachable';
+      p.liveStatus = 0;
+    }
+    S.submission = p; save();
+    if (nx) nx.disabled = false;
+  }
   async function submit() {
     const p = buildPayload();
     S.submitted = true; S.submission = p; save();
-    if (LIVE) {
-      try {
-        const r = await fetch(FORMSUBMIT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ _subject: 'Free AI Integration Analysis — ' + p.business.name, _template: 'table', Unit: 'AI Business Solutions', Name: p.contact.name, email: p.contact.email, Phone: p.contact.phone, message: summaryText(p), payload: JSON.stringify(p) }) });
-        p.liveDelivery = r.ok ? 'sent' : 'failed (' + r.status + ')';
-      } catch (e) { p.liveDelivery = 'failed'; }
-      S.submission = p; save();
-    }
+    if (LIVE) await sendLead(p);
     renderSummary();
   }
   const tags = (arr, cls) => (arr && arr.length ? arr.map((x) => '<span class="tag ' + (cls || '') + '">' + esc(x) + '</span>').join('') : '<span style="color:var(--dim)">—</span>');
+  function deliveryNotice(p) {
+    if (!LIVE) return { cls: 'notice', text: 'Saved on this device only. Download JSON or email the summary to brent@dccompanies.net.' };
+    if (p.liveDelivery === 'sent') return { cls: 'notice ok', text: 'Request received. We\'ll reply from brent@dccompanies.net to set up your ' + (p.contact.preferredFormat === 'Teams' ? 'Teams call' : 'in-person session') + '.' };
+    return { cls: 'notice err', text: 'We couldn\'t reach the intake desk yet — the CRM may still be private. Your answers are saved on this device. Email the summary to brent@dccompanies.net, or tap Retry.' };
+  }
   function renderSummary() {
     const p = S.submission || buildPayload();
     document.querySelector('.stage').hidden = true; $('navRow').hidden = true;
     const sum = $('summary'); sum.hidden = false;
     const bp = p.bottlenecks.byPillar;
+    const note = deliveryNotice(p);
+    const failed = deliveryFailed(p);
+    const headCopy = failed
+      ? 'Your answers are saved. We couldn\'t send them yet — retry or email the summary.'
+      : 'Your Free AI Integration Analysis request is in. We\'ll be in touch to set up your ' + esc(p.contact.preferredFormat === 'Teams' ? 'Teams call' : 'in-person session') + '.';
     sum.innerHTML =
-      '<div class="sum-head"><h2>Thank you, ' + esc(p.contact.name.split(' ')[0] || 'there') + '!</h2><p>Your Free AI Integration Analysis request is in. We\'ll be in touch to set up your ' + esc(p.contact.preferredFormat === 'Teams' ? 'Teams call' : 'in-person session') + '.</p></div>' +
-      '<div class="notice">' + (LIVE ? 'Submitted to DC Companies · delivery: ' + esc(p.liveDelivery || 'pending') + '. We reply from brent@dccompanies.net.' : 'Saved on this device only. Download JSON or email the summary to brent@dccompanies.net.') + '</div>' +
+      '<div class="sum-head"><h2>Thank you, ' + esc(p.contact.name.split(' ')[0] || 'there') + '!</h2><p>' + headCopy + '</p></div>' +
+      '<div class="' + note.cls + '">' + esc(note.text) + '</div>' +
       '<div class="card" id="summaryCard"><h3>Pre-Call Data Sheet · ' + esc(p.business.name) + '</h3><dl class="kv">' +
       '<dt>Contact</dt><dd>' + esc(p.contact.name) + ' · ' + esc(p.contact.email) + ' · ' + esc(p.contact.phone) + '</dd>' +
       '<dt>Preferred format</dt><dd>' + esc(p.contact.preferredFormat) + '</dd>' +
       '<dt>Business / Industry</dt><dd>' + esc(p.business.name) + ' · ' + esc(p.business.industry) + '</dd>' +
       '<dt>Employees on staff</dt><dd>' + esc(p.business.employees != null ? p.business.employees : (p.business.employeesRange || '—')) + (p.business.employees != null && p.business.employeesRange ? ' (' + esc(p.business.employeesRange) + ')' : '') + '</dd>' +
       '<dt>Office / Field</dt><dd>' + esc(p.business.employeesOffice != null ? p.business.employeesOffice : '—') + ' / ' + esc(p.business.employeesField != null ? p.business.employeesField : '—') + '</dd>' +
+      '<dt>Opportunity score</dt><dd>' + esc(p.score != null ? p.score : '—') + '</dd>' +
       '<dt>' + esc(PILLAR_LABEL.revenue) + '</dt><dd>' + tags(bp[PILLAR_LABEL.revenue], 'gold') + '</dd>' +
       '<dt>' + esc(PILLAR_LABEL.costs) + '</dt><dd>' + tags(bp[PILLAR_LABEL.costs]) + '</dd>' +
       '<dt>' + esc(PILLAR_LABEL.time) + '</dt><dd>' + tags(bp[PILLAR_LABEL.time], 'gold') + '</dd>' +
@@ -329,7 +414,7 @@
       '<dt>One headache to wipe</dt><dd>' + esc(p.toolsAndManualWork.oneHeadacheToWipe || '—') + '</dd>' +
       '<dt>Off-limits</dt><dd>' + esc(p.toolsAndManualWork.offLimits || '—') + '</dd>' +
       '</dl></div>' +
-      '<div class="sum-actions"><button type="button" class="btn btn-primary" id="dlBtn">⬇ Download JSON</button><button type="button" class="btn btn-ghost" id="copyBtn">⧉ Copy Summary</button><a class="btn btn-ghost" id="emailBtn" href="' + esc(mailtoHref(p)) + '">✉ Email summary</a><button type="button" class="btn btn-ghost" id="restartBtn">↺ Start over</button></div>' +
+      '<div class="sum-actions">' + (failed ? '<button type="button" class="btn btn-primary" id="retryBtn">↻ Retry send</button>' : '') + '<button type="button" class="btn btn-primary" id="dlBtn">⬇ Download JSON</button><button type="button" class="btn btn-ghost" id="copyBtn">⧉ Copy Summary</button><a class="btn btn-ghost" id="emailBtn" href="' + esc(mailtoHref(p)) + '">✉ Email summary</a><button type="button" class="btn btn-ghost" id="restartBtn">↺ Start over</button></div>' +
       '<div class="card"><h3>Structured submission payload (JSON)</h3><pre class="json" id="jsonOut">' + esc(JSON.stringify(p, null, 2)) + '</pre></div>' +
       '<div class="card"><h3>Formatted intake summary</h3><pre class="json" id="textOut">' + esc(summaryText(p)) + '</pre></div>';
     $('dlBtn').addEventListener('click', () => {
@@ -338,6 +423,14 @@
     });
     $('copyBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(summaryText(p)); $('copyBtn').textContent = '✓ Copied'; } catch (e) { const r = document.createRange(); r.selectNode($('textOut')); getSelection().removeAllRanges(); getSelection().addRange(r); } });
     $('restartBtn').addEventListener('click', () => { localStorage.removeItem(KEY); S = blank(); userStarted = false; renderStep(true); window.scrollTo(0, 0); });
+    if ($('retryBtn')) {
+      $('retryBtn').addEventListener('click', async () => {
+        $('retryBtn').disabled = true;
+        $('retryBtn').textContent = 'Sending…';
+        await sendLead(p);
+        renderSummary();
+      });
+    }
     renderProgress();
     window.scrollTo({ top: 0 });
   }
@@ -355,5 +448,5 @@
   S.step = Math.min(Math.max(1, S.step | 0), 5);
   if (S.submitted && S.submission) { renderSummary(); }
   else { renderStep(true); if (S.step === 1 && !userStarted) bigPlay.hidden = false; }
-  window.__wizard = { get state() { return S; }, payload: buildPayload, key: KEY };
+  window.__wizard = { get state() { return S; }, payload: buildPayload, crmLead: crmLead, key: KEY };
 })();
