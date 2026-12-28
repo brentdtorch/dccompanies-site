@@ -16,7 +16,7 @@
   letter-spacing:-0.02em;
 }
 .analysis-app .wrap{
-  max-width:1280px;
+  max-width:var(--max);
   margin:0 auto;
   padding:.8rem var(--pad, clamp(.7rem,2.2vw,1.35rem)) 1.4rem;
 }
